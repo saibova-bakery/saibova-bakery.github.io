@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://saibova-bakery.github.io/sitemap.xml
