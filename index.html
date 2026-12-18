@@ -385,7 +385,6 @@ button.cx-add{background:var(--red);color:#fff;border:0}
 <h3>Ваш заказ</h3>
 <div class="cx-line"><span>Набор</span><span id="s-set"></span></div>
 <div class="cx-line"><span>Синнабонов</span><span id="s-n"></span></div>
-<div id="s-wish" class="cx-wishline" hidden><span id="s-wt"></span><button type="button" id="s-wx">убрать</button></div>
 <div class="cx-total"><span>Итого</span><b id="s-sum"></b></div>
 <div class="cx-save" id="s-save"></div>
 <div class="cx-msg" id="s-msg"></div>
@@ -421,23 +420,6 @@ button.cx-add{background:var(--red);color:#fff;border:0}
 </div>
 </div>
 <p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 26px; color: #5A2A5C">«Всё будет хорошо ♥»</p>
-</div>
-</div>
-</section>
-
-<div class="candy" aria-hidden="true"></div>
-<!-- открытка с пожеланием -->
-<section id="wish">
-<div class="cx-in">
-<div><span class="cx-kick">Для подарка</span><h2>Открытка с <em>вашими</em> словами</h2><p class="cx-sub">Дарите набор на Новый год? Выберите пожелание для открытки или напишите своё. Мы добавим его к заказу.</p></div>
-<div class="cx-grid">
-<div class="cx-box">
-<div><p class="cx-lbl">Пожелание</p><div class="cx-row" id="w-ch"></div></div>
-<div id="w-own" hidden><textarea id="w-ta" rows="2" maxlength="80" placeholder="Ваши слова, до 80 символов"></textarea></div>
-<div><p class="cx-lbl">Для кого (необязательно, например: Ане, маме)</p><input type="text" id="w-to" maxlength="30" placeholder="например, Ане" autocomplete="off"></div>
-<button type="button" class="cx-add" id="w-add">Добавить к заказу →</button>
-</div>
-<div class="wc-wrap"><div class="wc" aria-label="Предпросмотр открытки"><span class="wc-to" id="wc-to"></span><span class="wc-txt" id="wc-txt"></span><span class="wc-ft">SAIBOVA BAKERY</span></div></div>
 </div>
 </div>
 </section>
@@ -684,7 +666,6 @@ function rub(x){return String(x).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0')+'\u00
 function plural(n,a,b,c){var m=n%100,k=n%10;return (m>10&&m<20)?c:(k===1?a:(k>1&&k<5?b:c))}
 function msg(){var z=SZ[S.i],n=(z[1]+z[2])*S.q,sum=P[S.f][S.i]*S.q;
 var t='Здравствуйте! Хочу заказать синнабоны «'+FN[S.f]+'»: '+(z[2]?'набор '+z[0]:'1 шт.')+(S.q>1||!z[2]?' × '+S.q:'')+' ('+n+' '+plural(n,'синнабон','синнабона','синнабонов')+'), '+rub(sum)+'.';
-if(S.wish)t+='\nОткрытка с пожеланием: «'+S.wish+'»'+(S.to?' (для кого: '+S.to+')':'')+'.';
 var d=$('cx-day').value.trim();if(d)t+='\nКогда забрать: '+d+'.';
 return t}
 function render(){
@@ -696,29 +677,16 @@ $('cx-q').textContent=S.q;
 $('s-set').textContent=(FN[S.f]+', '+(z[2]?z[0]:'1 шт.')+(S.q>1||!z[2]?' × '+S.q:''));
 $('s-n').textContent=n+(z[2]?' (в подарок: '+z[2]*S.q+')':'');
 $('s-sum').textContent=rub(sum);$('s-save').textContent=sv>0?'Выгода: '+rub(sv):'';
-var w=$('s-wish');w.hidden=!S.wish;if(S.wish)$('s-wt').textContent='Открытка: «'+S.wish+'»'+(S.to?' · '+S.to:'');
 var m=msg();$('s-msg').textContent=m;$('cx-go').href='https://t.me/ssaibovas?text='+encodeURIComponent(m)}
 $('cx-fl').addEventListener('click',function(e){var b=e.target.closest('.cx-chip');if(b){S.f=b.dataset.f;render()}});
 $('cx-sz').addEventListener('click',function(e){var b=e.target.closest('.cx-size');if(b){S.i=+b.dataset.i;render()}});
 $('cx-m').onclick=function(){if(S.q>1){S.q--;render()}};$('cx-p').onclick=function(){if(S.q<20){S.q++;render()}};
 $('cx-day').addEventListener('input',render);
 $('cx-cp').onclick=function(){copy(msg(),'Текст заказа скопирован')};
-$('s-wx').onclick=function(){S.wish='';S.to='';render()};
 /* кнопки в карточках цен -> калькулятор */
 document.querySelectorAll('.panel').forEach(function(p){var f=p.id==='p-rasp'?'rasp':'classic';
 p.querySelectorAll('.card').forEach(function(c,i){var a=c.querySelector('a.btn');if(!a)return;a.setAttribute('href','#calc');
 a.addEventListener('click',function(){S.f=f;S.i=i;S.q=1;render()})})});
-/* ---- открытка ---- */
-var WS=['С Новым годом!','С Рождеством!','Пусть всё сбудется ✨','Всё будет хорошо ♥','Спасибо тебе!','Своё пожелание'];
-var wsel=0,ch=$('w-ch');
-WS.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.className='cx-chip';b.textContent=t;b.setAttribute('aria-pressed',i===0);b.onclick=function(){wsel=i;wr()};ch.appendChild(b)});
-function wtext(){return wsel===WS.length-1?$('w-ta').value.trim():WS[wsel]}
-function wr(){[].forEach.call(ch.children,function(b,i){b.setAttribute('aria-pressed',i===wsel)});
-$('w-own').hidden=wsel!==WS.length-1;var t=wtext(),to=$('w-to').value.trim();
-$('wc-txt').textContent=t||'Ваше пожелание';$('wc-to').textContent=to?'Для '+to:''}
-$('w-ta').addEventListener('input',wr);$('w-to').addEventListener('input',wr);
-$('w-add').onclick=function(){var t=wtext();if(!t){toast('Напишите пожелание');return}S.wish=t;S.to=$('w-to').value.trim();render();toast('Открытка добавлена к заказу');
-var c=$('calc');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth'})};
 /* ---- поделиться ---- */
 var TXT='Домашние синнабоны и кексы в Москве: SAIBOVA BAKERY',sb=$('sharebox');
 $('sh-tg').href='https://t.me/share/url?url='+encodeURIComponent(URL0)+'&text='+encodeURIComponent(TXT);
@@ -728,7 +696,7 @@ $('sh-cp').onclick=function(){copy(URL0,'Ссылка скопирована')};
 function share(e){e.preventDefault();
 if(navigator.share){navigator.share({title:'SAIBOVA BAKERY',text:TXT,url:URL0}).catch(function(){})}else{sb.classList.toggle('on')}}
 $('share').addEventListener('click',share);var fs=$('share-f');if(fs)fs.addEventListener('click',function(e){share(e);var c=$('contact');if(!navigator.share&&c)c.scrollIntoView({behavior:'smooth'})});
-render();wr();
+render();
 })();
 </script>
 </body>
